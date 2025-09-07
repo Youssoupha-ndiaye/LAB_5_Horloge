@@ -1,3 +1,8 @@
+import 'dart:async';
+// import 'dart:nativewrappers/_internal/vm/lib/async_patch.dart';
+// import 'dart:nativewrappers/_internal/vm/lib/async_patch.dart';
+
+
 import 'package:flutter/material.dart';
 
 void main() {
@@ -11,8 +16,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
+      /*theme: ThemeData(
         // This is the theme of your application.
         //
         // TRY THIS: Try running your application with "flutter run". You'll see
@@ -29,7 +33,7 @@ class MyApp extends StatelessWidget {
         // This works for code too, not just values: Most code changes can be
         // tested with just a hot reload.
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      ),
+      ),*/
       debugShowCheckedModeBanner: false,
       home: Horloge(),
     );
@@ -55,6 +59,29 @@ class Horloge extends StatefulWidget {
 }
 
 class _HorlogeState extends State<Horloge> {
+  String _hCourante = "00";
+  String _mCourante = "00";
+  String _sCourante = "00";
+  late Timer _timerHorloge;
+  bool _startHorloge = false;
+
+  void demarrerHorloge(){
+  if(_startHorloge == true){
+    _timerHorloge = Timer.periodic(Duration(seconds: 1), (timer) {
+      setState(() {
+        _hCourante = DateTime.now().hour.toString().padLeft(2, '0');
+        _mCourante = DateTime.now().minute.toString().padLeft(2, '0');        
+        _sCourante = DateTime.now().second.toString().padLeft(2, '0');    
+      });
+    });
+  }
+}
+
+void arreterHorloge(){
+  if(_startHorloge == false){
+    _timerHorloge.cancel();
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -64,19 +91,38 @@ class _HorlogeState extends State<Horloge> {
     // The Flutter framework has been optimized to make rerunning build methods
     // fast, so that you can just rebuild anything that needs updating rather
     // than having to individually change instances of widgets.
-    return Scaffold();
-
-  }
+    return Scaffold(
+      body : Center(
+        child : Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFFe66465),
+                Color(0XFF9198e5),
+              ]
+            ),
+          ),
+          child: bulidColonneCentral(),
+        ),
+      ),
+    );
 }
 
 ElevatedButton buildStartButton() {
   return ElevatedButton(
-    onPressed: () {},
+    onPressed: () {
+      if(_startHorloge == false){
+        _startHorloge = !_startHorloge;
+        demarrerHorloge();
+      }
+    },
     style: ElevatedButton.styleFrom(
       backgroundColor: Colors.green,
       // shape: const CircleBorder(),
       // padding: const EdgeInsets.all(24),
-      minimumSize: const Size(100, 50),
+      minimumSize: Size(100, 50),
     ),
     child: const Icon(
       Icons.play_arrow,
@@ -88,14 +134,19 @@ ElevatedButton buildStartButton() {
 
 ElevatedButton buildPauseButton() {
   return ElevatedButton(
-    onPressed: () {},
+    onPressed: () {
+      if (_startHorloge == true) {
+          _startHorloge = !_startHorloge;
+          arreterHorloge();
+        }
+    },
     style: ElevatedButton.styleFrom(
       backgroundColor: Colors.red,
       // shape: const CircleBorder(),
       // padding: const EdgeInsets.all(24),
-      minimumSize: const Size(100, 50),
+      minimumSize: Size(100, 50),
     ),
-    child: const Icon(
+    child: Icon(
       Icons.pause,
       color: Colors.white,
       size: 25,
@@ -113,10 +164,10 @@ Row buildLigneControle() {
   );
 }
 
-Widget buliaffichageHoraire(){
+Widget buildaffichageHoraire(value , texte){
   return Container(
     height:150 , width : 100,
-    margin: EdgeInsets.only(right : 20),
+    margin: EdgeInsets.only(right : 10),
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(20),
@@ -138,11 +189,9 @@ Row buildHeureCourant(){
   return Row(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      buildHeureCourant(),
-      buildLigneControle(),
-      buliaffichageHoraire(_Hcourante, "Heures"),
-      buliaffichageHoraire(_Mcourante, "Minutes"),
-      buliaffichageHoraire(_Scourante, "Secondes"),
+        buildaffichageHoraire(_hCourante, "heures"),
+        buildaffichageHoraire(_mCourante, "minutes"),
+        buildaffichageHoraire(_sCourante, "secondes"),
     ],
   );
 }
@@ -155,4 +204,5 @@ Column bulidColonneCentral(){
       buildLigneControle(),
     ],
   );
+  }
 }
